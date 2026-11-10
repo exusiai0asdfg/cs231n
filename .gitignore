@@ -1,0 +1,73 @@
+# Publish assignment starter files and student answers.
+# New files at the repository root stay local unless explicitly allowed here.
+/*
+!/.gitignore
+!/assignment1/
+!/assignment2/
+!/assignment3/
+
+# Local assistant instructions, state, plans, tools and editor settings, at any depth.
+**/.course-support/
+**/.codex/
+**/.agents/
+**/.agent/
+**/.claude/
+**/.cursor/
+**/.gemini/
+**/.copilot/
+**/.aider*/
+**/AGENTS.md
+**/AGENTS.override.md
+**/CLAUDE.md
+**/GEMINI.md
+**/.cursorrules
+**/.cursorignore
+**/.aider*
+**/.mcp.json
+**/.vscode/
+**/.idea/
+**/LEARNING_LOG.md
+**/LOCAL_SETUP.md
+**/TEACHING_PLAN.md
+**/LEVEL_ASSESSMENT.md
+
+# Local Python environments and generated caches.
+**/.venv/
+**/venv/
+**/env/
+**/__pycache__/
+**/*.py[cod]
+**/.ipynb_checkpoints/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.cache/
+
+# Local credentials, logs, OS metadata and copied archive metadata.
+**/.env
+**/.env.*
+**/*.log
+**/Thumbs.db
+**/desktop.ini
+**/.DS_Store
+**/__MACOSX/
+**/._*
+
+# Downloaded datasets and archives. Keep the original download scripts.
+**/datasets/cifar-10-batches-py/
+**/datasets/cifar-100-python/
+**/datasets/coco_captioning/
+**/datasets/imagenet_val_25.npz
+**/datasets/*.zip
+**/datasets/*.tar
+**/datasets/*.tar.gz
+**/datasets/*.tgz
+**/datasets/*.gz
+
+# Generated submission bundles; source notebooks and required saved answers remain eligible.
+**/a1_code_submission.zip
+**/a2_code_submission.zip
+**/a3_code_submission.zip
+**/a1_inline_submission.pdf
+**/a2_inline_submission.pdf
+**/a3_inline_submission.pdf
