@@ -723,7 +723,8 @@ def softmax_loss(x, y):
     exp_scores = np.exp(shifted)
     probs = exp_scores / np.sum(exp_scores, axis=1, keepdims=True)
 
-    loss = np.sum(-np.log(probs[np.arange(N), y])) / N
+    log_normalizer = np.log(np.sum(exp_scores, axis=1))
+    loss = np.mean(log_normalizer - shifted[np.arange(N), y])
 
     dx = probs.copy()
     dx[np.arange(N), y] -= 1

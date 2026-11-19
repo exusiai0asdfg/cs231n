@@ -104,6 +104,7 @@ def rmsprop(w, dw, config=None):
     ###########################################################################
     cache = config["decay_rate"] * config["cache"] + \
             (1 - config["decay_rate"]) * (dw ** 2)
+    config["cache"] = cache
     next_w = w - config["learning_rate"] * dw / (np.sqrt(cache) + config["epsilon"])
     ###########################################################################
     #                             END OF YOUR CODE                            #

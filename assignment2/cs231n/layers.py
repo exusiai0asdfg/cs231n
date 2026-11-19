@@ -23,7 +23,8 @@ def affine_forward(x, w, b):
     ###########################################################################
     # TODO: Copy over your solution from Assignment 1.                        #
     ###########################################################################
-
+    x_flatten = x.reshape(x.shape[0],-1)
+    out = x_flatten @ w+b
     ###########################################################################
     #                             END OF YOUR CODE                            #
     ###########################################################################
@@ -51,7 +52,9 @@ def affine_backward(dout, cache):
     ###########################################################################
     # TODO: Copy over your solution from Assignment 1.                        #
     ###########################################################################
-
+    db = dout.sum(axis = 0)
+    dw = x.reshape(x.shape[0],-1).T @ dout
+    dx = (dout @ w.T).reshape(x.shape)
     ###########################################################################
     #                             END OF YOUR CODE                            #
     ###########################################################################
@@ -72,7 +75,7 @@ def relu_forward(x):
     ###########################################################################
     # TODO: Copy over your solution from Assignment 1.                        #
     ###########################################################################
-
+    out = np.maximum(0,x)
     ###########################################################################
     #                             END OF YOUR CODE                            #
     ###########################################################################
@@ -94,7 +97,7 @@ def relu_backward(dout, cache):
     ###########################################################################
     # TODO: Copy over your solution from Assignment 1.                        #
     ###########################################################################
-
+    dx = dout * (x>0)
     ###########################################################################
     #                             END OF YOUR CODE                            #
     ###########################################################################
@@ -119,7 +122,18 @@ def softmax_loss(x, y):
     ###########################################################################
     # TODO: Copy over your solution from Assignment 1.                        #
     ###########################################################################
+    N = x.shape[0]
 
+    shifted = x - np.max(x, axis=1, keepdims=True)
+    exp_scores = np.exp(shifted)
+    probs = exp_scores / np.sum(exp_scores, axis=1, keepdims=True)
+
+    log_normalizer = np.log(np.sum(exp_scores, axis=1))
+    loss = np.mean(log_normalizer - shifted[np.arange(N), y])
+
+    dx = probs.copy()
+    dx[np.arange(N), y] -= 1
+    dx /= N
     ###########################################################################
     #                             END OF YOUR CODE                            #
     ###########################################################################
@@ -194,7 +208,19 @@ def batchnorm_forward(x, gamma, beta, bn_param):
         # Referencing the original paper (https://arxiv.org/abs/1502.03167)   #
         # might prove to be helpful.                                          #
         #######################################################################
-        pass
+        sample_mean = np.mean(x, axis=0)
+        sample_var = np.var(x, axis=0)
+
+        x_centered = x - sample_mean
+        std = np.sqrt(sample_var + eps)
+        x_norm = x_centered / std
+
+        out = gamma * x_norm + beta
+
+        running_mean = momentum * running_mean + (1 - momentum) * sample_mean
+        running_var = momentum * running_var + (1 - momentum) * sample_var
+
+        cache = (x, x_norm, sample_mean, sample_var, std, gamma, beta, eps)
         #######################################################################
         #                           END OF YOUR CODE                          #
         #######################################################################
@@ -205,7 +231,9 @@ def batchnorm_forward(x, gamma, beta, bn_param):
         # then scale and shift the normalized data using gamma and beta.      #
         # Store the result in the out variable.                               #
         #######################################################################
-        pass
+        x_norm = (x - running_mean) / np.sqrt(running_var + eps)
+        out = gamma * x_norm + beta
+        cache = None
         #######################################################################
         #                          END OF YOUR CODE                           #
         #######################################################################
@@ -242,7 +270,31 @@ def batchnorm_backward(dout, cache):
     # Referencing the original paper (https://arxiv.org/abs/1502.03167)       #
     # might prove to be helpful.                                              #
     ###########################################################################
+    x, x_norm, sample_mean, sample_var, std, gamma, beta, eps = cache
+    N, D = dout.shape
+    
+    xmu = x - sample_mean
 
+    dbeta = np.sum(dout, axis=0)
+    dgamma = np.sum(dout * x_norm, axis=0)
+    dx_norm = dout * gamma
+
+    dxmu1 = dx_norm / std
+    dstd = np.sum(-dx_norm * xmu / (std ** 2), axis=0)
+
+    dvar = 0.5 / std * dstd
+
+    dsq = (1.0 / N) * np.ones((N, D)) * dvar
+    dxmu2 = 2 * xmu * dsq
+
+    dxmu = dxmu1 + dxmu2
+
+    dx1 = dxmu
+    dmean = -np.sum(dxmu, axis=0)
+    dx2 = (1.0 / N) * np.ones((N, D)) * dmean
+
+    dx = dx1 + dx2
+    
     ###########################################################################
     #                             END OF YOUR CODE                            #
     ###########################################################################
@@ -272,7 +324,12 @@ def batchnorm_backward_alt(dout, cache):
     # should be able to compute gradients with respect to the inputs in a     #
     # single statement; our implementation fits on a single 80-character line.#
     ###########################################################################
+    x, x_norm, sample_mean, sample_var, std, gamma, beta, eps = cache
 
+    dbeta = np.sum(dout, axis=0)
+    dgamma = np.sum(dout * x_norm, axis=0)
+    dx_norm = dout * gamma
+    dx = (dx_norm - dx_norm.mean(0) - x_norm * (dx_norm * x_norm).mean(0)) / std
     ###########################################################################
     #                             END OF YOUR CODE                            #
     ###########################################################################
@@ -313,7 +370,13 @@ def layernorm_forward(x, gamma, beta, ln_param):
     # transformations you could perform, that would enable you to copy over   #
     # the batch norm code and leave it almost unchanged?                      #
     ###########################################################################
+    sample_mean = np.mean(x, axis=1, keepdims=True)  
+    sample_var = np.var(x, axis=1, keepdims=True)     
+    std = np.sqrt(sample_var + eps)                   
+    x_norm = (x - sample_mean) / std                  
+    out = gamma * x_norm + beta                       
 
+    cache = (x_norm, std, gamma)
     ###########################################################################
     #                             END OF YOUR CODE                            #
     ###########################################################################
@@ -343,7 +406,16 @@ def layernorm_backward(dout, cache):
     # implementation of batch normalization. The hints to the forward pass    #
     # still apply!                                                            #
     ###########################################################################
+    x_norm, std, gamma = cache
+    dbeta = np.sum(dout, axis=0)
+    dgamma = np.sum(dout * x_norm, axis=0)
 
+    dx_norm = dout * gamma
+    dx = (
+        dx_norm
+        - np.mean(dx_norm, axis=1, keepdims=True)
+        - x_norm * np.mean(dx_norm * x_norm, axis=1, keepdims=True)
+    ) / std
     ###########################################################################
     #                             END OF YOUR CODE                            #
     ###########################################################################

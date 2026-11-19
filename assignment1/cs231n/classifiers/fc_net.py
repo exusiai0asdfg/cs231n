@@ -211,17 +211,15 @@ class FullyConnectedNet(object):
         # beta2, etc. Scale parameters should be initialized to ones and shift     #
         # parameters should be initialized to zeros.                               #
         ############################################################################
-        for i in range(1,self.num_layers+1):
-            if i==1:
-                self.params["W1"] = np.random.normal(loc=0,scale=weight_scale,size=(input_dim,hidden_dims[0]))
-                self.params["b1"] = np.zeros(shape=(hidden_dims[0],))
-            elif i==self.num_layers:
-                self.params[("W"+str(self.num_layers))] = np.random.normal(loc=0,scale=weight_scale,size=(hidden_dims[self.num_layers-2],num_classes))
-                self.params[("b"+str(self.num_layers))] = np.zeros(shape=(num_classes,))
-            else:
-                self.params[("W"+str(i))] = np.random.normal(loc=0,scale=weight_scale,size=(hidden_dims[i-2],hidden_dims[i-1]))
-                self.params[("b"+str(i))] = np.zeros(shape=(hidden_dims[i-1],))
-        
+        layer_dims = [input_dim] + list(hidden_dims) + [num_classes]
+        for i in range(1, self.num_layers + 1):
+            self.params["W%d" % i] = np.random.normal(
+                loc=0,
+                scale=weight_scale,
+                size=(layer_dims[i - 1], layer_dims[i]),
+            )
+            self.params["b%d" % i] = np.zeros(layer_dims[i])
+
         if self.normalization in ("batchnorm", "layernorm"):
             for i in range(1, self.num_layers):
                 self.params["gamma%d" % i] = np.ones(hidden_dims[i-1])
