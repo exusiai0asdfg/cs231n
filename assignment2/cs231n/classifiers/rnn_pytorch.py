@@ -141,7 +141,14 @@ class CaptioningRNN:
         #                                                                          #
         # You also don't have to implement the backward pass.                      #
         ############################################################################
-
+        h0 = features @ W_proj + b_proj
+        x = word_embedding_forward(captions_in.long(), W_embed)
+        if self.cell_type == "rnn":
+            h = rnn_forward(x, h0, Wx, Wh, b)
+        elif self.cell_type == "lstm":
+            h = lstm_forward(x, h0, Wx, Wh, b)
+        scores = temporal_affine_forward(h, W_vocab, b_vocab)
+        loss = temporal_softmax_loss(scores, captions_out.long(), mask)
         ############################################################################
         #                             END OF YOUR CODE                             #
         ############################################################################
@@ -205,7 +212,20 @@ class CaptioningRNN:
         # NOTE: we are still working over minibatches in this function. Also if   #
         # you are using an LSTM, initialize the first cell state to zeros.        #
         ###########################################################################
+        h = features @ W_proj + b_proj
+        if self.cell_type == "lstm":
+            c = torch.zeros_like(h)
 
+        word = torch.full((N,), self._start, dtype=torch.long, device=W_embed.device)
+        for t in range(max_length):
+            x = word_embedding_forward(word, W_embed)
+            if self.cell_type == "rnn":
+                h = rnn_step_forward(x, h, Wx, Wh, b)
+            elif self.cell_type == "lstm":
+                h, c = lstm_step_forward(x, h, c, Wx, Wh, b)
+            scores = h @ W_vocab + b_vocab
+            word = torch.argmax(scores, dim=1)
+            captions[:, t] = word.to(captions.device)
         ############################################################################
         #                             END OF YOUR CODE                             #
         ############################################################################
