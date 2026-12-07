@@ -2,6 +2,7 @@
 # New files at the repository root stay local unless explicitly allowed here.
 /*
 !/.gitignore
+!/README.md
 !/assignment1/
 !/assignment2/
 !/assignment3/
